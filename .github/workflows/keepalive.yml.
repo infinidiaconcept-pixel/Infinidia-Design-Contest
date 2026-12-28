@@ -1,0 +1,17 @@
+name: Keep Supabase awake
+on:
+  schedule:
+    - cron: '0 6 */3 * *'
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping the database
+        run: |
+          URL=$(grep -oP 'SUPABASE_URL:\s*"\K[^"]+' js/config.js)
+          KEY=$(grep -oP 'SUPABASE_ANON_KEY:\s*"\K[^"]+' js/config.js)
+          curl -fsS -X POST "$URL/rest/v1/rpc/login_email_for" \
+            -H "apikey: $KEY" -H "Content-Type: application/json" \
+            -d '{"p_identifier":"keepalive"}'
